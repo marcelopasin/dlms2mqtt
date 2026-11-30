@@ -34,7 +34,7 @@ pip install pyserial paho-mqtt pyyaml
 1. **Copy the config** and edit it:
 
    ```bash
-   cp dlms2mqtt-config.example.yaml dlms2mqtt-config.yaml
+   cp dlms2mqtt-config-example.yaml dlms2mqtt-config.yaml
    ```
 
    At least set `serial.url`, the serial parameters (`baudrate`, `bytesize`, `parity`, `stopbits`), `mqtt.broker` and `device.serial`.
@@ -43,7 +43,7 @@ pip install pyserial paho-mqtt pyyaml
 
    ```bash
    umask 077
-   printf '%s\n%s' 'username' 'password' | base64 > .dlms2mqtt-mqtt.cred
+   printf '%s\n%s' 'username' 'password' | base64 > .dlms2mqtt.cred
    ```
 
    The file holds the base64 of the user name, a newline and the password. Base64 is only obfuscation, not encryption. The protection is the file permission (`chmod 600`), which the script warns about if it is too open. If your broker allows anonymous access, you still need the file in the current version.
@@ -51,7 +51,7 @@ pip install pyserial paho-mqtt pyyaml
 3. **Run it** with debug output to see the raw frames and the decoded readings:
 
    ```bash
-   python3 dlms2mqtt-mqtt.py -c dlms2mqtt-config.yaml -v
+   python3 dlms2mqtt.py -c dlms2mqtt-config.yaml -v
    ```
 
    Without `-v` the script logs only start-up messages, the first valid reading and warnings.
