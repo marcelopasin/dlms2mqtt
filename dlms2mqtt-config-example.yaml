@@ -32,7 +32,7 @@ topics:
   discovery_node_id: e360
 
 device:
-  serial: "e360_12308334"                 # quoted: must stay a string
+  serial: "e360_00000000" # example serial number
   name: Landis+Gyr E360
   manufacturer: Landis+Gyr
   model: E360
