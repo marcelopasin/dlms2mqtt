@@ -1,0 +1,79 @@
+# Configuration for dlms2mqtt.py
+# Landis+Gyr E360 (DLMS/COSEM push over HDLC) -> MQTT -> Home Assistant
+
+serial:
+  # Local port, or a serial-over-network URL (ser2net/socat), e.g. socket://192.168.x.x:2001
+  url: /dev/ttyUSB0
+  # Copy these from your working toy reader:
+  baudrate: 115200
+  bytesize: 8
+  parity: N            # N, E or O
+  stopbits: 1
+  timeout: 1           # seconds per read
+  idle_timeout: 2      # drop a half-received frame after this many silent seconds
+  no_data_timeout: 120 # reopen the port if no valid frame arrives for this long (0 = off)
+  reconnect_delay: 5   # seconds to wait before reopening the port after an error
+
+mqtt:
+  broker: homeassistant
+  port: 1883
+  # Base64 of "user" + newline + "password". A relative path is resolved against the
+  # directory of this config file. Create it once, from that directory
+  # (replace username and password):
+  #   umask 077; printf '%s\n%s' 'username' 'password' | base64 > .dlms2mqtt.cred
+  credentials_file: .dlms2mqtt.cred
+  keepalive: 30
+  reconnect_min_delay: 1
+  reconnect_max_delay: 30
+
+topics:
+  state: e360/state                  # one JSON message per published reading
+  discovery_prefix: homeassistant    # must match the HA MQTT discovery prefix
+  discovery_node_id: e360
+
+device:
+  serial: "e360_12308334"                 # quoted: must stay a string
+  name: Landis+Gyr E360
+  manufacturer: Landis+Gyr
+  model: E360
+
+publishing:
+  expire_after: 60                   # seconds; sensors become "unavailable" without data
+  publish_every_n_frames: 1          # the meter pushes a frame about every 5 s
+  retain_discovery: true
+
+# Which OBIS code becomes which field, and the scaler applied to the raw integer.
+# The push frame carries no scalers, so they are defined here (verified against a
+# series meter: currents 0.01, voltages 0.1, energy in Wh).
+# Octet-string values (the serial number) are stored as text and not scaled.
+registers:
+  - {obis: "0.0.96.1.0.255", field: serial}
+  - {obis: "1.0.1.7.0.255",  field: power_import_w,       scale: 1}
+  - {obis: "1.0.2.7.0.255",  field: power_export_w,       scale: 1}
+  - {obis: "1.0.32.7.0.255", field: voltage_l1_v,         scale: 0.1}
+  - {obis: "1.0.52.7.0.255", field: voltage_l2_v,         scale: 0.1}
+  - {obis: "1.0.72.7.0.255", field: voltage_l3_v,         scale: 0.1}
+  - {obis: "1.0.31.7.0.255", field: current_l1_a,         scale: 0.01}
+  - {obis: "1.0.51.7.0.255", field: current_l2_a,         scale: 0.01}
+  - {obis: "1.0.71.7.0.255", field: current_l3_a,         scale: 0.01}
+  - {obis: "1.1.1.8.1.255",  field: energy_import_t1_kwh, scale: 0.001}
+  - {obis: "1.1.1.8.2.255",  field: energy_import_t2_kwh, scale: 0.001}
+  - {obis: "1.1.2.8.1.255",  field: energy_export_t1_kwh, scale: 0.001}
+  - {obis: "1.1.2.8.2.255",  field: energy_export_t2_kwh, scale: 0.001}
+# The script additionally computes energy_import_total_kwh and
+# energy_export_total_kwh (T1 + T2).
+
+# Home Assistant sensors. "field" must exist in the published JSON.
+sensors:
+  - {key: power_import,        name: Power import,         field: power_import_w,          unit: W,   device_class: power,   state_class: measurement,      precision: 0}
+  - {key: power_export,        name: Power export,         field: power_export_w,          unit: W,   device_class: power,   state_class: measurement,      precision: 0}
+  - {key: voltage_l1,          name: Voltage L1,           field: voltage_l1_v,            unit: V,   device_class: voltage, state_class: measurement,      precision: 1}
+  - {key: voltage_l2,          name: Voltage L2,           field: voltage_l2_v,            unit: V,   device_class: voltage, state_class: measurement,      precision: 1}
+  - {key: voltage_l3,          name: Voltage L3,           field: voltage_l3_v,            unit: V,   device_class: voltage, state_class: measurement,      precision: 1}
+  - {key: current_l1,          name: Current L1,           field: current_l1_a,            unit: A,   device_class: current, state_class: measurement,      precision: 2}
+  - {key: current_l2,          name: Current L2,           field: current_l2_a,            unit: A,   device_class: current, state_class: measurement,      precision: 2}
+  - {key: current_l3,          name: Current L3,           field: current_l3_a,            unit: A,   device_class: current, state_class: measurement,      precision: 2}
+  - {key: energy_import_total, name: Energy import total,  field: energy_import_total_kwh, unit: kWh, device_class: energy,  state_class: total_increasing, precision: 3}
+  - {key: energy_import_t1,    name: Energy import T1,     field: energy_import_t1_kwh,    unit: kWh, device_class: energy,  state_class: total_increasing, precision: 3}
+  - {key: energy_import_t2,    name: Energy import T2,     field: energy_import_t2_kwh,    unit: kWh, device_class: energy,  state_class: total_increasing, precision: 3}
+  - {key: energy_export_total, name: Energy export total,  field: energy_export_total_kwh, unit: kWh, device_class: energy,  state_class: total_increasing, precision: 3}
