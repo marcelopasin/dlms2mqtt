@@ -185,6 +185,11 @@ def axdr_decode(data, pos=0):
     raise ValueError(f"unsupported DLMS data type 0x{tag:02X}")
 
 
+# COSEM date-time fields can contain special values like: 0xFF,
+# unspecified month, unspecified day, depending on device and
+# context. The code below returns None when Python rejects the
+# date. Some meters may silently lose timestamps.
+
 def parse_datetime(b):
     """COSEM date-time (12 bytes) -> ISO string, or None."""
     try:
