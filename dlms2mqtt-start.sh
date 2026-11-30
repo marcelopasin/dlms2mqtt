@@ -12,9 +12,13 @@ PY="$DIR/venv/bin/python3"
 DEV=/dev/ttyUSB0          # or a stable name from /dev/serial/by-id/, if it exists
 LOG="$DIR/dlms2mqtt.log"
 
-# simple log rotation: keep one old file when the log exceeds 5 MB
-if [ -f "$LOG" ] && [ "$(stat -c %s "$LOG")" -gt 5242880 ]; then
-    mv "$LOG" "$LOG.old"
+# simple log rotation: keep one old file when the log exceeds 4 MB
+if [ -f "$LOG" ]; then
+    SIZE=$(wc -c < "$LOG")
+    FOURMB=$((4 * 1024 * 1024))
+    if && [ "$SIZE" -gt "$FOURMB" ]; then
+        mv "$LOG" "$LOG.old"
+    fi
 fi
 exec >>"$LOG" 2>&1
 echo "$(date '+%F %T') dlms2mqtt-start.sh starting"
@@ -35,7 +39,7 @@ fi
 
 # run the reader, restart it if it ever exits
 while true; do
-    "$PY" "$DIR/dlms2mqtt-mqtt.py" -c "$DIR/dlms2mqtt-config.yaml"
-    echo "$(date '+%F %T') dlms2mqtt-mqtt.py exited with code $?, restarting in 10 s"
+    "$PY" "$DIR/dlms2mqtt.py" -c "$DIR/dlms2mqtt-config.yaml"
+    echo "$(date '+%F %T') dlms2mqtt.py exited with code $?, restarting in 10 s"
     sleep 10
 done
