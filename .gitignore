@@ -1,0 +1,15 @@
+# credentials and your local configuration (never commit these)
+.dlms2mqtt.cred
+*.cred
+dlms2mqtt-config.yaml
+
+# logs
+*.log
+*.log.old
+
+# python
+venv/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
