@@ -50,7 +50,7 @@ case "$PORT" in
     fi
 
     # only needed if the reader runs as a non-root user
-    if getent group serial >/dev/null; then
+    if grep -qE '^serial:' /etc/group 2>/dev/null; then
         chgrp serial "$PORT"
     fi
     chmod 660 "$PORT"
