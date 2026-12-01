@@ -418,7 +418,14 @@ class Publisher:
         self.broker, self.port, self.keepalive = m["broker"], m["port"], m["keepalive"]
 
     def start(self):
-        self.client.connect_async(self.broker, self.port, self.keepalive)
+        log.info("connecting MQTT to %s:%d", self.broker, self.port)
+        self.client.enable_logger(log)   
+        try:
+            self.client.connect(self.broker, self.port, self.keepalive)
+            log.info("connect() succeeded")
+        except Exception:
+            log.exception("connect() failed")
+            raise
         self.client.loop_start()
 
     def stop(self):
